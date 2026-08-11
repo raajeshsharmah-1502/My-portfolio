@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAAJESH SHARMAH A.B. — Now Showing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0b0a0d;
+    --bg-2: #131117;
+    --velvet: #4a0f18;
+    --velvet-2: #6e1620;
+    --gold: #cfa347;
+    --gold-bright: #f0c869;
+    --cream: #ede4d3;
+    --smoke: #b9b2a6;
+    --teal: #2f5f5a;
+    --film-black: #050505;
+    --shadow-soft: rgba(0,0,0,0.55);
+    --card-shine: rgba(255,255,255,0.08);
+  }
+
+  /* ============ MATINEE (LIGHT) THEME ============ */
+  html[data-theme="matinee"]{
+    --bg: #f3ecd9;
+    --bg-2: #ece2c8;
+    --velvet: #f7e2c6;
+    --velvet-2: #f0d3ae;
+    --gold: #9a5b1f;
+    --gold-bright: #b5701f;
+    --cream: #2a2117;
+    --smoke: #5a4f3d;
+    --teal: #1f5c56;
+    --film-black: #fffdf6;
+    --shadow-soft: rgba(90,70,30,0.25);
+    --card-shine: rgba(255,255,255,0.55);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Libre Baskerville', serif;
+    overflow-x:hidden;
+    position:relative;
+    transition:background .5s ease, color .5s ease;
+  }
+  ::selection{background:var(--gold); color:var(--film-black);}
+
+  /* film grain overlay */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,0.02) 0, transparent 40%);
+    pointer-events:none;
+    z-index:1;
+    opacity:0.6;
+  }
+
+  .filmgrain{
+    position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+  }
+
+  .vignette{
+    position:fixed; inset:0; z-index:3; pointer-events:none;
+    box-shadow: inset 0 0 18vw 4vw rgba(0,0,0,0.75);
+    transition:box-shadow .5s ease;
+  }
+  html[data-theme="matinee"] .vignette{
+    box-shadow: inset 0 0 16vw 3vw rgba(90,70,30,0.18);
+  }
+  html[data-theme="matinee"] .filmgrain{ opacity:0.035; }
+
+  /* ============ FILM STRIP NAV ============ */
+  .filmstrip-nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:var(--film-black);
+    border-bottom:3px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+    height:52px;
+  }
+  .filmstrip-nav .perfrow{
+    display:flex; gap:10px; height:100%; align-items:center; padding:0 8px;
+  }
+  .filmstrip-nav .perf{
+    width:12px; height:12px; background:var(--bg); border-radius:2px; flex-shrink:0;
+  }
+  .filmstrip-nav .navlinks{
+    display:flex; gap:clamp(10px,3vw,34px); font-family:'Oswald',sans-serif;
+    text-transform:uppercase; letter-spacing:2px; font-size:clamp(9px,1.4vw,12px);
+    flex:1; justify-content:center; flex-wrap:nowrap; overflow-x:auto;
+  }
+  .filmstrip-nav a{ color:var(--smoke); text-decoration:none; white-space:nowrap; transition:color .2s; padding:4px 2px; border-bottom:2px solid transparent;}
+  .filmstrip-nav a:hover{ color:var(--gold-bright); border-bottom:2px solid var(--gold-bright);}
+
+  .theme-toggle{
+    display:flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid var(--gold); color:var(--gold-bright);
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    padding:7px 12px; border-radius:2px; cursor:pointer; white-space:nowrap;
+    transition:background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .theme-toggle:hover{ background:var(--gold); color:var(--film-black); transform:translateY(-1px); }
+  .theme-toggle:active{ transform:translateY(0); }
+  .reel-icon-sm{ font-size:13px; }
+  @media (max-width:760px){ .theme-toggle-label{ display:none; } .theme-toggle{ padding:7px 9px; } }
+
+  /* ============ HERO / MARQUEE ============ */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    position:relative;
+    padding:120px 20px 60px;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(207,163,71,0.14), transparent 60%),
+      linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 60%);
+    overflow:hidden;
+    perspective:900px;
+  }
+  .spotlight{
+    position:absolute; top:-10%; width:60vw; height:140vh; pointer-events:none;
+    background:linear-gradient(180deg, rgba(240,200,105,0.10), transparent 70%);
+    filter:blur(10px);
+  }
+  .spot-l{ left:-10%; transform:rotate(18deg); }
+  .spot-r{ right:-10%; transform:rotate(-18deg); }
+
+  /* ============ 3D SPINNING FILM REEL (SIGNATURE ELEMENT) ============ */
+  .reel3d-wrap{
+    position:absolute; top:6%; right:8%; width:min(140px,14vw); height:min(140px,14vw);
+    perspective:700px; z-index:5; opacity:0.85;
+  }
+  .reel3d{
+    width:100%; height:100%; position:relative; transform-style:preserve-3d;
+    animation:reelspin 10s linear infinite;
+  }
+  .reel3d-face{
+    position:absolute; inset:0; border-radius:50%; backface-visibility:hidden;
+    background:
+      radial-gradient(circle at 50% 50%, var(--film-black) 0 8%, transparent 8.5%),
+      radial-gradient(circle at 50% 20%, var(--film-black) 0 9%, transparent 9.5%),
+      radial-gradient(circle at 78% 35%, var(--film-black) 0 9%, transparent 9.5%),
+      radial-gradient(circle at 78% 68%, var(--film-black) 0 9%, transparent 9.5%),
+      radial-gradient(circle at 22% 68%, var(--film-black) 0 9%, transparent 9.5%),
+      radial-gradient(circle at 22% 35%, var(--film-black) 0 9%, transparent 9.5%),
+      radial-gradient(circle at center, var(--bg-2) 0 30%, var(--gold) 31% 33%, var(--bg-2) 34% 96%, var(--gold) 97% 100%);
+    box-shadow:0 0 24px rgba(207,163,71,0.25);
+  }
+  .reel3d-back{ transform:rotateY(180deg); }
+  @keyframes reelspin{ from{ transform:rotateY(0deg);} to{ transform:rotateY(360deg);} }
+  @media (max-width:760px){ .reel3d-wrap{ display:none; } }
+  @media (prefers-reduced-motion: reduce){ .reel3d{ animation:none; } }
+
+  .eyebrow-ticket{
+    font-family:'Space Mono', monospace;
+    font-size:11px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--gold);
+    border:1px solid var(--gold);
+    padding:6px 16px;
+    display:inline-block;
+    margin-bottom:28px;
+    position:relative; z-index:5;
+  }
+
+  .movie-title{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(52px, 12vw, 148px);
+    line-height:0.92;
+    letter-spacing:4px;
+    color:var(--cream);
+    text-shadow: 0 0 40px rgba(207,163,71,0.35), 0 4px 0 rgba(0,0,0,0.6);
+    position:relative; z-index:5;
+    transform-style:preserve-3d;
+    will-change:transform;
+    transition:transform .15s ease-out;
+  }
+  .movie-title .sur{ color:var(--gold-bright); }
+
+  .tagline{
+    font-family:'Oswald', sans-serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(14px, 2vw, 20px);
+    color:var(--smoke);
+    max-width:640px;
+    margin:26px auto 8px;
+    line-height:1.6;
+    position:relative; z-index:5;
+  }
+
+  .credit-line{
+    font-family:'Oswald',sans-serif;
+    font-size:clamp(10px,1.6vw,13px);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-top:18px;
+    position:relative; z-index:5;
+  }
+  .credit-line b{ color:var(--gold); font-weight:600; }
+
+  .poster-badges{
+    display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+    margin-top:38px; position:relative; z-index:5;
+  }
+  .badge{
+    font-family:'Space Mono',monospace; font-size:11px; letter-spacing:1px;
+    border:1px solid rgba(237,228,211,0.25);
+    color:var(--cream); padding:8px 14px; border-radius:2px;
+    background:rgba(255,255,255,0.02);
+  }
+
+  .scroll-cue{
+    margin-top:56px; font-family:'Space Mono',monospace; font-size:11px;
+    letter-spacing:3px; color:var(--smoke); text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    position:relative; z-index:5;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  .scroll-cue .reel-icon{ font-size:20px; }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+
+  /* ============ SECTION SCAFFOLDING ============ */
+  section{ position:relative; z-index:5; padding:110px 8vw 40px; max-width:1180px; margin:0 auto; }
+  .reel-header{ display:flex; align-items:baseline; gap:18px; margin-bottom:54px; flex-wrap:wrap;}
+  .reel-number{
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(50px,7vw,86px);
+    color:transparent; -webkit-text-stroke:1.5px var(--gold); line-height:1;
+  }
+  .reel-title{
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(30px,5vw,52px);
+    letter-spacing:2px; color:var(--cream);
+  }
+  .reel-sub{
+    font-family:'Space Mono',monospace; font-size:11px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--teal); width:100%; margin-top:-38px; margin-left:2px;
+  }
+
+  hr.perf-divider{
+    border:none; height:1px; background:linear-gradient(90deg,transparent, rgba(207,163,71,0.5), transparent);
+    margin:100px 0 0;
+  }
+
+  /* ============ REEL 1 — CAST / ABOUT ============ */
+  .about-wrap{ display:grid; grid-template-columns: 1fr; gap:30px; }
+  .about-card{
+    background:linear-gradient(160deg, rgba(207,163,71,0.06), rgba(255,255,255,0.015));
+    border:1px solid rgba(207,163,71,0.25);
+    padding:38px clamp(20px,4vw,48px);
+    position:relative;
+  }
+  .about-card::before{
+    content:"❝"; position:absolute; top:8px; left:20px; font-size:52px; color:rgba(207,163,71,0.25); font-family:Georgia,serif;
+  }
+  .about-card p{
+    font-size:clamp(16px,2vw,19px); line-height:1.85; color:var(--cream); position:relative; z-index:2; padding-left:6px;
+  }
+  .role-tag{ font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:2px; font-size:12px; color:var(--gold); margin-top:22px; display:block;}
+
+  /* ============ REEL 2 — SKILLS AS EQUIPMENT ============ */
+  .gear-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; perspective:1000px; }
+  .gear-card{
+    background:var(--bg-2);
+    border-left:3px solid var(--gold);
+    padding:26px 24px;
+    transform-style:preserve-3d;
+    will-change:transform;
+    transition:transform .15s ease-out, background .25s ease, box-shadow .25s ease;
+  }
+  .gear-card.tilting{ background:var(--bg-2); box-shadow:0 18px 30px var(--shadow-soft); }
+  html[data-theme="matinee"] .gear-card.tilting{ background:#fbf6e7; }
+  .gear-card:not(.tilting):hover{ transform:translateX(6px); background:#17151b; }
+  html[data-theme="matinee"] .gear-card:not(.tilting):hover{ background:#f5eed6; }
+  .gear-card .gear-label{
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--teal); text-transform:uppercase; margin-bottom:10px; display:block;
+  }
+  .gear-card h4{ font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:1px; color:var(--gold-bright); margin-bottom:10px; font-weight:500;}
+  .gear-card .items{ font-family:'Libre Baskerville',serif; font-size:14.5px; color:var(--cream); line-height:1.7; }
+
+  /* ============ REEL 3 — FEATURE PRESENTATIONS (PROJECTS) ============ */
+  .poster-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:32px; perspective:1400px; }
+  .poster{
+    background:
+      linear-gradient(180deg, rgba(74,15,24,0.55), rgba(11,10,13,0.95));
+    border:1px solid rgba(207,163,71,0.3);
+    padding:0;
+    position:relative;
+    display:flex; flex-direction:column;
+    min-height:420px;
+    transform-style:preserve-3d;
+    will-change:transform;
+    transition:transform .12s ease-out, box-shadow .3s ease;
+  }
+  .poster::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg, var(--card-shine), transparent 40%);
+    opacity:0; transition:opacity .25s ease; mix-blend-mode:overlay;
+  }
+  .poster.tilting{ box-shadow:0 30px 50px var(--shadow-soft); }
+  .poster.tilting::after{ opacity:1; }
+  .poster-head, .poster-body{ transform:translateZ(1px); }
+  .poster-head{
+    padding:26px 24px 16px;
+    border-bottom:1px dashed rgba(207,163,71,0.35);
+  }
+  .poster-rating{
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--gold);
+    display:flex; justify-content:space-between; margin-bottom:14px; text-transform:uppercase;
+  }
+  .poster-head h3{
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(24px,3vw,32px); letter-spacing:1px; color:var(--cream); line-height:1.08;
+  }
+  .poster-genre{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .genre-chip{
+    font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--film-black); background:var(--gold); padding:4px 10px;
+  }
+  .poster-body{ padding:20px 24px 28px; flex:1; display:flex; flex-direction:column; }
+  .poster-body ul{ list-style:none; }
+  .poster-body li{
+    position:relative; padding-left:20px; margin-bottom:14px; font-size:14.5px; line-height:1.7; color:var(--smoke);
+  }
+  .poster-body li::before{ content:"▸"; position:absolute; left:0; color:var(--gold); }
+  .watch-trailer{
+    margin-top:auto; align-self:flex-start;
+    font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--film-black); background:var(--gold);
+    padding:10px 18px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transform:translateZ(20px);
+    box-shadow:0 6px 14px var(--shadow-soft);
+    transition:background .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .watch-trailer:hover{ background:var(--gold-bright); transform:translateZ(20px) translateY(-2px); box-shadow:0 10px 20px var(--shadow-soft); }
+
+  /* ============ REEL 4 — BEHIND THE SCENES (INTERNSHIPS) ============ */
+  .scene-list{ display:flex; flex-direction:column; gap:0; border-top:1px solid rgba(207,163,71,0.25); }
+  .scene-row{
+    display:grid; grid-template-columns: 140px 1fr; gap:20px;
+    padding:28px 0; border-bottom:1px solid rgba(207,163,71,0.25);
+    align-items:start;
+  }
+  .scene-row .clapboard{
+    font-family:'Space Mono',monospace; font-size:12px; color:var(--gold); letter-spacing:1px;
+  }
+  .scene-row .clapboard .take{ color:var(--smoke); display:block; margin-top:4px; font-size:11px;}
+  .scene-row h4{ font-family:'Oswald',sans-serif; font-size:19px; color:var(--gold-bright); letter-spacing:0.5px; margin-bottom:8px; font-weight:500;}
+  .scene-row p{ color:var(--cream); font-size:14.5px; line-height:1.7; }
+
+  /* ============ REEL 5 — AWARDS CIRCUIT (CERTIFICATES) ============ */
+  .award-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; perspective:1000px; }
+  .award-card{
+    border:1px solid rgba(207,163,71,0.3);
+    padding:24px 22px;
+    background:var(--bg-2);
+    position:relative;
+    transform-style:preserve-3d;
+    will-change:transform;
+    transition:transform .15s ease-out, box-shadow .25s ease;
+  }
+  .award-card.tilting{ box-shadow:0 16px 28px var(--shadow-soft); }
+  .award-card .laurel{ transform:translateZ(24px); }
+  .award-card .laurel{ font-size:22px; margin-bottom:12px; display:block; }
+  .award-card h4{ font-family:'Oswald',sans-serif; font-size:16px; color:var(--gold-bright); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;}
+  .award-card .date{ font-family:'Space Mono',monospace; font-size:10.5px; color:var(--teal); letter-spacing:1px; margin-bottom:12px; display:block; text-transform:uppercase;}
+  .award-card p{ font-size:13.5px; color:var(--smoke); line-height:1.65; }
+
+  /* ============ REEL 6 — ORIGIN STORY (EDUCATION) ============ */
+  .timeline{ position:relative; padding-left:34px; border-left:2px solid rgba(207,163,71,0.35); }
+  .tl-item{ position:relative; padding-bottom:44px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:""; position:absolute; left:-42px; top:4px; width:14px; height:14px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 0 4px var(--bg), 0 0 0 5px rgba(207,163,71,0.4);
+  }
+  .tl-year{ font-family:'Space Mono',monospace; font-size:11px; color:var(--gold); letter-spacing:2px; margin-bottom:6px; display:block;}
+  .tl-item h4{ font-family:'Oswald',sans-serif; font-size:19px; color:var(--cream); margin-bottom:4px; font-weight:500;}
+  .tl-item .place{ font-size:14px; color:var(--smoke); font-style:italic; margin-bottom:4px;}
+  .tl-item .score{ font-family:'Space Mono',monospace; font-size:12px; color:var(--gold-bright);}
+
+  /* ============ REEL 7 — BONUS FEATURES (EXTRACURRICULAR) ============ */
+  .bonus-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+  .bonus-card{
+    padding:24px; border:1px dashed rgba(207,163,71,0.35);
+    background:linear-gradient(160deg, rgba(46,64,87,0.12), transparent);
+  }
+  .bonus-card .tag{ font-family:'Space Mono',monospace; font-size:10px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; display:block;}
+  .bonus-card p{ font-size:14.5px; color:var(--cream); line-height:1.7; }
+
+  /* ============ END CREDITS / FOOTER ============ */
+  .credits{
+    margin-top:140px;
+    background:var(--film-black);
+    border-top:3px solid var(--gold);
+    padding:90px 8vw 60px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .credits h2{
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(40px,7vw,72px); color:var(--gold-bright); letter-spacing:4px; margin-bottom:14px;
+  }
+  .credits .directed{
+    font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--smoke); margin-bottom:60px;
+  }
+  .crawl-window{
+    height:260px; overflow:hidden; position:relative; max-width:640px; margin:0 auto;
+    mask-image:linear-gradient(180deg, transparent, black 15%, black 85%, transparent);
+    -webkit-mask-image:linear-gradient(180deg, transparent, black 15%, black 85%, transparent);
+  }
+  .crawl{
+    position:absolute; width:100%; left:0; top:100%;
+    animation:crawl 16s linear infinite;
+    font-family:'Oswald',sans-serif;
+  }
+  .crawl .role{ font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--teal); margin-top:26px;}
+  .crawl .name{ font-size:20px; color:var(--cream); margin-top:4px; font-weight:500;}
+  @keyframes crawl{
+    0%{ top:100%; }
+    100%{ top:-380%; }
+  }
+  .contact-strip{
+    margin-top:70px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px;
+  }
+  .contact-strip a{
+    font-family:'Space Mono',monospace; font-size:12px; letter-spacing:1px; color:var(--cream);
+    border:1px solid var(--gold); padding:12px 20px; text-decoration:none; transition:all .2s;
+  }
+  .contact-strip a:hover{ background:var(--gold); color:var(--film-black); }
+  .fin{
+    margin-top:70px; font-family:'Bebas Neue',sans-serif; letter-spacing:8px; color:var(--gold); font-size:22px;
+  }
+  .disclaimer{
+    margin-top:20px; font-family:'Space Mono',monospace; font-size:10px; color:#555; letter-spacing:1px;
+  }
+
+  @media (max-width:640px){
+    .filmstrip-nav .navlinks{ font-size:9px; gap:10px; justify-content:flex-start; }
+    section{ padding:90px 6vw 20px; }
+    .scene-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="filmgrain"></div>
+<div class="vignette"></div>
+
+<nav class="filmstrip-nav">
+  <div class="perfrow">
+    <div class="perf"></div><div class="perf"></div><div class="perf"></div>
+  </div>
+  <div class="navlinks">
+    <a href="#about">Cast</a>
+    <a href="#skills">Toolkit</a>
+    <a href="#projects">Features</a>
+    <a href="#internships">Behind&nbsp;Scenes</a>
+    <a href="#awards">Awards</a>
+    <a href="#education">Origin</a>
+    <a href="#extras">Bonus</a>
+    <a href="#credits">Credits</a>
+  </div>
+  <div class="perfrow">
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch screening mode" title="Switch screening mode">
+      <span class="reel-icon-sm">🎞️</span><span class="theme-toggle-label">Night&nbsp;Screening</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="spotlight spot-l"></div>
+  <div class="spotlight spot-r"></div>
+  <div class="reel3d-wrap" aria-hidden="true">
+    <div class="reel3d">
+      <div class="reel3d-face reel3d-front"></div>
+      <div class="reel3d-face reel3d-back"></div>
+    </div>
+  </div>
+  <span class="eyebrow-ticket">Now Showing · Screen 1 · Admit One</span>
+  <h1 class="movie-title" id="movieTitle">RAAJESH<br><span class="sur">SHARMAH A.B.</span></h1>
+  <p class="tagline">An Electronics &amp; Communication Engineering student who builds hands-on with circuits, code and intelligent systems — chasing real-world problems worth solving.</p>
+  <div class="credit-line">A Production Starring <b>Curiosity</b>, <b>Craft</b> &amp; <b>Circuit Boards</b></div>
+  <div class="poster-badges">
+    <span class="badge">GENRE: ECE / Embedded / AI</span>
+    <span class="badge">RUNTIME: 2023 – 2027</span>
+    <span class="badge">RATED: Undergraduate</span>
+    <span class="badge">LOCATION: Coimbatore, IN</span>
+  </div>
+  <div class="scroll-cue"><span class="reel-icon">🎞️</span>Roll Reel One</div>
+</header>
+
+<!-- REEL 1: ABOUT -->
+<section id="about">
+  <div class="reel-header">
+    <span class="reel-number">01</span>
+    <span class="reel-title">The Lead Character</span>
+  </div>
+  <span class="reel-sub">Career Objective</span>
+  <div class="about-wrap">
+    <div class="about-card">
+      <p>Electronics and Communication Engineering student with a strong foundation and hands-on experience in electronics projects and digital technologies. Passionate about solving real-world engineering problems through technology and innovation.</p>
+      <span class="role-tag">— Raajesh Sharmah A.B.</span>
+    </div>
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 2: SKILLS -->
+<section id="skills">
+  <div class="reel-header">
+    <span class="reel-number">02</span>
+    <span class="reel-title">The Toolkit</span>
+  </div>
+  <span class="reel-sub">Skills on Set</span>
+  <div class="gear-grid">
+    <div class="gear-card">
+      <span class="gear-label">Camera Dept · Frontend</span>
+      <h4>Visual Interfaces</h4>
+      <div class="items">HTML, CSS</div>
+    </div>
+    <div class="gear-card">
+      <span class="gear-label">Script Dept · Languages</span>
+      <h4>Programming</h4>
+      <div class="items">Java, Python (Basics), SQL (Basics)</div>
+    </div>
+    <div class="gear-card">
+      <span class="gear-label">Special Effects</span>
+      <h4>Embedded &amp; IoT Systems</h4>
+      <div class="items">Hardware–software integration, connected devices</div>
+    </div>
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 3: PROJECTS -->
+<section id="projects">
+  <div class="reel-header">
+    <span class="reel-number">03</span>
+    <span class="reel-title">Feature Presentations</span>
+  </div>
+  <span class="reel-sub">Projects — Now Playing</span>
+  <div class="poster-grid">
+
+    <div class="poster">
+      <div class="poster-head">
+        <div class="poster-rating"><span>Circuit Design</span><span>VLSI</span></div>
+        <h3>Approximate Computing ALU</h3>
+        <div class="poster-genre">
+          <span class="genre-chip">Low Power</span>
+          <span class="genre-chip">VLSI</span>
+          <span class="genre-chip">DSP</span>
+        </div>
+      </div>
+      <div class="poster-body">
+        <ul>
+          <li>Achieved a significant reduction in power-delay product (PDP) compared to conventional exact ALU architectures using VLSI methodologies to optimize power consumption and propagation delay.</li>
+          <li>Demonstrated optimized code execution with minimal degradation in output quality by integrating approximate computing techniques.</li>
+          <li>Engineered error-tolerant adder and multiplier architectures within the ALU to handle error-resilient applications like image processing and DSP.</li>
+        </ul>
+        <a class="watch-trailer" href="http://approximate-computing-alu.vercel.app/" target="_blank" rel="noopener">▶ Watch the Live Demo</a>
+      </div>
+    </div>
+
+    <div class="poster">
+      <div class="poster-head">
+        <div class="poster-rating"><span>Computer Vision</span><span>AI/ML</span></div>
+        <h3>AI-Based Smart Traffic Management System</h3>
+        <div class="poster-genre">
+          <span class="genre-chip">Machine Learning</span>
+          <span class="genre-chip">Urban Systems</span>
+        </div>
+      </div>
+      <div class="poster-body">
+        <ul>
+          <li>Designed and developed an AI-based Smart Traffic Management System to optimize traffic flow and reduce congestion at urban intersections.</li>
+          <li>Implemented computer vision and machine learning models to detect and classify vehicles, enabling accurate traffic pattern analysis.</li>
+          <li>Utilized real-time data analysis and predictive algorithms to dynamically adjust traffic signal timing based on vehicle density.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="poster">
+      <div class="poster-head">
+        <div class="poster-rating"><span>Audio Forensics</span><span>Signal Proc.</span></div>
+        <h3>Detecting Deepfake Audio via Spectral Analysis</h3>
+        <div class="poster-genre">
+          <span class="genre-chip">Spectral Analysis</span>
+          <span class="genre-chip">Deepfake Detection</span>
+        </div>
+      </div>
+      <div class="poster-body">
+        <ul>
+          <li>Analysed spectral energy distribution and frequency-domain patterns to identify artifacts unique to deepfake-generated voice samples.</li>
+          <li>Explored the impact of common audio deepfake generation methods (voice cloning, text-to-speech synthesis) on specific frequency bands to understand detectable "fingerprints" left by generative models.</li>
+          <li>Compared multiple spectral representations (Mel-spectrograms, Chroma, Spectral Contrast) to identify which features offer the strongest discriminative power between real and synthetic voices.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 4: INTERNSHIPS -->
+<section id="internships">
+  <div class="reel-header">
+    <span class="reel-number">04</span>
+    <span class="reel-title">Behind the Scenes</span>
+  </div>
+  <span class="reel-sub">Internships / Production Credits</span>
+  <div class="scene-list">
+    <div class="scene-row">
+      <div class="clapboard">SCENE 02<span class="take">Mar 01, 2026</span></div>
+      <div>
+        <h4>Data Science &amp; Analytics Intern — FUTURE INTERNS</h4>
+        <p>Successfully completed a 1-month professional training program focused on data analytics workflows, earning an ISO 9001-certified completion credential.</p>
+      </div>
+    </div>
+    <div class="scene-row">
+      <div class="clapboard">SCENE 01<span class="take">Jan 15, 2025</span></div>
+      <div>
+        <h4>ES – IoT Intern — EMGLITZ Technologies</h4>
+        <p>Worked across embedded system concepts, hardware–software interaction, and basic development processes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 5: AWARDS -->
+<section id="awards">
+  <div class="reel-header">
+    <span class="reel-number">05</span>
+    <span class="reel-title">Awards Circuit</span>
+  </div>
+  <span class="reel-sub">Certificates &amp; Honors</span>
+  <div class="award-grid">
+    <div class="award-card">
+      <span class="laurel">🏆</span>
+      <h4>HackerRank</h4>
+      <span class="date">Jul 10, 2026</span>
+      <p>Validated foundational SQL skills including data querying, filtering, joins and aggregation.</p>
+    </div>
+    <div class="award-card">
+      <span class="laurel">🏆</span>
+      <h4>Future Interns</h4>
+      <span class="date">Mar 01, 2026</span>
+      <p>Data Science &amp; Analytics Intern — Sales Dashboard, Marketing Funnel Dashboard.</p>
+    </div>
+    <div class="award-card">
+      <span class="laurel">🏆</span>
+      <h4>EMGLITZ Technologies</h4>
+      <span class="date">Jan 15, 2025</span>
+      <p>Embedded system and IoT design concepts, circuit connections.</p>
+    </div>
+    <div class="award-card">
+      <span class="laurel">🏆</span>
+      <h4>Infosys Springboard</h4>
+      <span class="date">Jun 20, 2024</span>
+      <p>VLSI Digital Design — Chip Design and Verilog Programming.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 6: EDUCATION -->
+<section id="education">
+  <div class="reel-header">
+    <span class="reel-number">06</span>
+    <span class="reel-title">Origin Story</span>
+  </div>
+  <span class="reel-sub">Education Timeline</span>
+  <div class="timeline">
+    <div class="tl-item">
+      <span class="tl-year">2023 — 2027</span>
+      <h4>B.E. Electronics and Communication Engineering</h4>
+      <div class="place">V S B College of Engineering Technical Campus, Coimbatore</div>
+      <div class="score">82% (till 6th semester)</div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-year">2022 — 2023</span>
+      <h4>Higher Secondary Certificate</h4>
+      <div class="place">Bharathi Higher Secondary School, Namakkal</div>
+      <div class="score">74%</div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-year">2020 — 2021</span>
+      <h4>Secondary School Leaving Certificate</h4>
+      <div class="place">Bharathi Academy CBSE School, Namakkal</div>
+      <div class="score">73%</div>
+    </div>
+  </div>
+</section>
+
+<hr class="perf-divider">
+
+<!-- REEL 7: EXTRACURRICULAR -->
+<section id="extras">
+  <div class="reel-header">
+    <span class="reel-number">07</span>
+    <span class="reel-title">Bonus Features</span>
+  </div>
+  <span class="reel-sub">Extracurricular</span>
+  <div class="bonus-grid">
+    <div class="bonus-card">
+      <span class="tag">Leadership</span>
+      <p>Led a National-Level Symposium, contributing to the Paper Presentation event and its successful execution.</p>
+    </div>
+    <div class="bonus-card">
+      <span class="tag">Sports · Captain</span>
+      <p>School Team Captain (Kho-Kho), State-Level Tournament — applied "Ring Game" and "Pole Diving" strategies.</p>
+    </div>
+    <div class="bonus-card">
+      <span class="tag">Sports · All-Rounder</span>
+      <p>All-Rounder, Volleyball Team, District-Level Inter-Collegiate Tournament.</p>
+    </div>
+  </div>
+</section>
+
+<!-- END CREDITS -->
+<footer class="credits" id="credits">
+  <h2>THE END</h2>
+  <div class="directed">A Film Written, Directed &amp; Engineered by Raajesh Sharmah A.B.</div>
+
+  <div class="crawl-window">
+    <div class="crawl">
+      <div class="role">Starring</div>
+      <div class="name">Raajesh Sharmah A.B.</div>
+      <div class="role">Department</div>
+      <div class="name">Electronics &amp; Communication Engineering</div>
+      <div class="role">Institution</div>
+      <div class="name">V S B College of Engineering Technical Campus</div>
+      <div class="role">Email</div>
+      <div class="name">raajeshsharmah@gmail.com</div>
+      <div class="role">Mobile</div>
+      <div class="name">+91 6383589293</div>
+      <div class="role">LinkedIn</div>
+      <div class="name">raajesh-sharmah-583830300</div>
+      <div class="role">GitHub</div>
+      <div class="name">raajeshsharmah-1502</div>
+      <div class="role">— Roll Credits Again —</div>
+      <div class="name">🎬</div>
+    </div>
+  </div>
+
+  <div class="contact-strip">
+    <a href="mailto:raajeshsharmah@gmail.com">✉ Email</a>
+    <a href="https://www.linkedin.com/in/raajesh-sharmah-583830300/" target="_blank" rel="noopener">in LinkedIn</a>
+    <a href="https://github.com/raajeshsharmah-1502" target="_blank" rel="noopener">⌥ GitHub</a>
+    <a href="tel:+916383589293">☎ +91 6383589293</a>
+  </div>
+
+  <div class="fin">— FIN —</div>
+  <div class="disclaimer">All engineering feats performed without stunt doubles. No circuits were harmed in the making of this portfolio.</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- THEME TOGGLE ---------- */
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById('themeToggle');
+  var toggleLabel = toggleBtn ? toggleBtn.querySelector('.theme-toggle-label') : null;
+  var toggleIcon = toggleBtn ? toggleBtn.querySelector('.reel-icon-sm') : null;
+
+  function applyTheme(theme){
+    if(theme === 'matinee'){
+      root.setAttribute('data-theme', 'matinee');
+      if(toggleLabel) toggleLabel.textContent = 'Matinee Mode';
+      if(toggleIcon) toggleIcon.textContent = '☀️';
+    } else {
+      root.removeAttribute('data-theme');
+      if(toggleLabel) toggleLabel.textContent = 'Night Screening';
+      if(toggleIcon) toggleIcon.textContent = '🎞️';
+    }
+  }
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('rs-portfolio-theme'); } catch(e){}
+  applyTheme(savedTheme === 'matinee' ? 'matinee' : 'noir');
+
+  if(toggleBtn){
+    toggleBtn.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'matinee' ? 'noir' : 'matinee';
+      applyTheme(next);
+      try { localStorage.setItem('rs-portfolio-theme', next); } catch(e){}
+    });
+  }
+
+  /* ---------- 3D TILT ON HOVER (posters, gear, awards) ---------- */
+  var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function addTilt(selector, strength){
+    if(!canHover || reduceMotion) return;
+    var els = document.querySelectorAll(selector);
+    els.forEach(function(el){
+      el.addEventListener('mousemove', function(e){
+        var rect = el.getBoundingClientRect();
+        var px = (e.clientX - rect.left) / rect.width - 0.5;
+        var py = (e.clientY - rect.top) / rect.height - 0.5;
+        var rotY = px * strength;
+        var rotX = -py * strength;
+        el.style.transform = 'perspective(1000px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) translateZ(4px)';
+        el.classList.add('tilting');
+      });
+      el.addEventListener('mouseleave', function(){
+        el.style.transform = '';
+        el.classList.remove('tilting');
+      });
+    });
+  }
+
+  addTilt('.poster', 8);
+  addTilt('.gear-card', 5);
+  addTilt('.award-card', 6);
+
+  /* ---------- HERO TITLE PARALLAX TILT ---------- */
+  var hero = document.querySelector('.hero');
+  var title = document.getElementById('movieTitle');
+  if(hero && title && canHover && !reduceMotion){
+    hero.addEventListener('mousemove', function(e){
+      var rect = hero.getBoundingClientRect();
+      var px = (e.clientX - rect.left) / rect.width - 0.5;
+      var py = (e.clientY - rect.top) / rect.height - 0.5;
+      title.style.transform = 'rotateX(' + (-py * 6) + 'deg) rotateY(' + (px * 6) + 'deg)';
+    });
+    hero.addEventListener('mouseleave', function(){
+      title.style.transform = '';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
